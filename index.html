@@ -459,6 +459,12 @@ html[data-tema="finano"] .cd b{color:var(--oro2)}
 .csh span{color:var(--plomo);font-size:14px}
 #ccount a{margin-left:12px;color:var(--celeste);font-weight:600}
 #rails[hidden],#grid[hidden],.cbar[hidden],.mbar[hidden]{display:none}
+
+#more[hidden],#endnote[hidden]{display:none}
+.endnote{margin:48px auto 0;max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:32px 24px;border-top:1px solid var(--linea)}
+.endnote b{font-family:var(--fd);font-size:22px;letter-spacing:-.01em}
+.endnote p{color:var(--plomo);font-size:15px}
+.endnote .btn{margin-top:8px;color:var(--tinta);border-color:var(--linea)}
 </style>
 </head>
 <body data-view="home">
@@ -593,7 +599,7 @@ html[data-tema="finano"] .cd b{color:var(--oro2)}
   <div id="conn"><span>Conector:</span><button data-k="usb-c">USB-C</button><button data-k="lightning">Lightning</button><button data-k="hdmi">HDMI</button></div></div>
   <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
 </div></div>
-<div class="wrap"><div class="mbar" id="mbar" hidden><b>Tu celular</b><div class="mrow"></div><span>Las fundas y micas se muestran para el modelo que elijas.</span></div><div class="cbar"><h2 id="ctitle"></h2><span id="ccount"></span></div><div id="rails"></div><div class="grid" id="grid"></div><button class="btn o" id="more">Ver más productos</button></div>
+<div class="wrap"><div class="mbar" id="mbar" hidden><b>Tu celular</b><div class="mrow"></div><span>Las fundas y micas se muestran para el modelo que elijas.</span></div><div class="cbar"><h2 id="ctitle"></h2><span id="ccount"></span></div><div id="rails"></div><div class="grid" id="grid"></div><button class="btn o" id="more" hidden>Ver más productos</button><div class="endnote" id="endnote" hidden><b>Pronto agregaremos más productos.</b><p>¿Buscas algo que no ves aquí? Escríbenos y te lo conseguimos o te recomendamos una alternativa.</p><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/51991719123?text=Hola%20Layatech%2C%20busco%20un%20producto%20que%20no%20encuentro%20en%20la%20web">Preguntar por WhatsApp</a></div></div>
 <div style="height:90px"></div>
 </template>
 
@@ -1018,13 +1024,13 @@ function catalog(c,q){
     $('#ccount').innerHTML=list.length+' productos'+(G?` <a href="#/catalogo/${cur}">Ver todo ${esc(CATS[cur].n)}</a>`:'');
     const rails=!words.length&&!conn&&!G;
     $('#rails').hidden=!rails;$('#grid').hidden=rails;$('.cbar').hidden=rails&&cur==='todo';
-    if(rails){$('#more').hidden=true;
+    if(rails){$('#more').hidden=true;$('#endnote').hidden=false;
       $('#rails').innerHTML=cur==='todo'
         ?['fundas',...ord].map(k=>{const l=mezcla(k);return l.length?railSec(CATS[k].n,l.length,'#/catalogo/'+k,l):''}).join('')
         :(GRUPOS[cur]||[]).map(([t,subs])=>{const l=CAT.filter(p=>p.c===cur&&subs.includes(p.sub)).sort(rank);return l.length?railSec(t,l.length,`#/catalogo/${cur}/${slug(t)}`,l):''}).join('');
       return}
     $('#grid').innerHTML=list.length?list.slice(0,shown).map(card).join(''):`<div class="none"><b>No encontramos “${esc(query)}” tal cual.</b><p>Prueba con otra palabra (por ejemplo “USB-C”, “HDMI” o “power bank”) o escríbenos: te recomendamos una alternativa que sí te sirva.</p><a class="btn p" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola Layatech, busco: '+query)}">Preguntar por WhatsApp</a></div>`;
-    $('#more').hidden=list.length<=shown;
+    $('#more').hidden=list.length<=shown;$('#endnote').hidden=!list.length||list.length>shown;
   };
   chips.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.c;shown=24;history.replaceState(null,'','#/catalogo/'+(cur==='todo'?'':cur));run()};
   $('#conn').onclick=e=>{const b=e.target.closest('button');if(!b)return;conn=conn===b.dataset.k?'':b.dataset.k;shown=24;run()};

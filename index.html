@@ -1195,7 +1195,7 @@ function showcase(){
     const im=$('#vs-img');if(!im||!box.isConnected){clearInterval(box._t);return}im.classList.remove('in');void im.offsetWidth;im.src=img(v);im.onerror=()=>__imgErr(im,v.t);im.classList.add('in');
     $('#vs-name').textContent=v.l;$$('#vs-sw button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i));
     $('#vs-add').onclick=()=>add({k:v.k,n:p.n,l:v.l,img:img(v),t:v.t})};
-  $('#vs-sw').innerHTML=p.v.map((v,j)=>`<button aria-label="${esc(v.l)}" style="--c:${swatch(v.l)||'#999'}"></button>`).join('');
+  $('#vs-sw').innerHTML=p.v.map((v,j)=>`<button aria-label="${esc(v.l)}" style="--c:${swatch(v.l)||'var(--plomo2)'}"></button>`).join('');
   $$('#vs-sw button').forEach((b,j)=>b.onclick=()=>{i=j;draw();clearInterval(box._t)});
   $('#vs-link').href='#/p/'+p.id;draw();
   box._t=setInterval(()=>{if(document.hidden)return;i=(i+1)%p.v.length;draw()},3200);

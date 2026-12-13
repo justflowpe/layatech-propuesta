@@ -826,14 +826,38 @@ function makeTexFactory(THREE,mats){
     if(o.caps){for(const [g,y,s] of [[head,cut+0.001,1],[base,cut-0.001,-1]]){const m=new THREE.Mesh(new THREE.CircleGeometry(1,64),capMat);m.rotation.x=s*Math.PI/2;m.scale.set(rx*0.97,rz*0.97,1);m.position.set(cx,y,cz);g.add(m)}}
     // patas del enchufe plegadas bajo el cuerpo
     const prongs=[],bw=o.blade||0.016,bl=o.bladeLen||0.11;
-    for(const sx of[-1,1]){const piv=new THREE.Group();piv.position.set(cx+sx*rx*0.3,cut,cz-rz*0.35);head.add(piv);
+    const gap=o.gap||0.05;for(const sx of[-1,1]){const piv=new THREE.Group();piv.position.set(cx+sx*gap,cut+0.002,cz+rz*(o.fwd||0));head.add(piv);
       const blade=new THREE.Mesh(new THREE.BoxGeometry(bw,bl,bw*3.2),steel);blade.position.y=-bl/2;piv.add(blade);
       const hole=new THREE.Mesh(new THREE.CylinderGeometry(bw*0.6,bw*0.6,bw*1.3,14),dark);hole.rotation.z=Math.PI/2;hole.position.y=-bl*0.78;piv.add(hole);
       piv.rotation.x=Math.PI/2;prongs.push(piv)}
+    let setFace=null;
+    if(o.screen){const sc=o.screen;let zf=-1e9;for(let i=0;i<nv;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(Math.abs(x-sc.cx)<sc.w*0.3&&Math.abs(y-sc.cy)<sc.h*0.3&&z>zf)zf=z}
+      const cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*sc.h/sc.w);const x=cv.getContext('2d');const ct=new THREE.CanvasTexture(cv);ct.colorSpace=THREE.SRGBColorSpace;
+      const W2=cv.width,H2=cv.height;let bg='#101215';
+      tex.addEventListener&&0;
+      const img=new Image();img.onload=()=>{try{const t=document.createElement('canvas');t.width=64;t.height=64;const tx=t.getContext('2d');tx.drawImage(img,0,0,64,64);
+        // color de la pantalla: muestreado del modelo en el centro de la pantalla
+        let best=null,bd=1e9;for(let i=0;i<nv;i++){const dx=P[i*3]-sc.cx,dy=P[i*3+1]-(sc.cy+sc.h*0.28);if(P[i*3+2]<zf-0.03)continue;const dd=dx*dx+dy*dy;if(dd<bd){bd=dd;best=i}}
+        if(best!==null){const px=tx.getImageData(Math.min(63,Math.floor(U[best*2]*64)),Math.min(63,Math.floor(U[best*2+1]*64)),1,1).data;bg=`rgb(${px[0]},${px[1]},${px[2]})`}
+        draw(cur||'idle',true)}catch(e){}};img.src=d.tex;
+      let cur='';
+      function draw(state,force){if(state===cur&&!force)return;cur=state;x.clearRect(0,0,W2,H2);const r=H2*0.16;
+        x.fillStyle=bg;x.beginPath();x.moveTo(r,0);x.arcTo(W2,0,W2,H2,r);x.arcTo(W2,H2,0,H2,r);x.arcTo(0,H2,0,0,r);x.arcTo(0,0,W2,0,r);x.fill();
+        x.strokeStyle='#ffffff';x.fillStyle='#ffffff';x.lineWidth=W2*0.045;x.lineCap='round';x.lineJoin='round';const ey=H2*0.52;
+        const eye=cx=>{if(state==='blink'){x.beginPath();x.moveTo(cx-W2*0.07,ey);x.lineTo(cx+W2*0.07,ey);x.stroke()}
+          else if(state==='happy'){x.beginPath();x.moveTo(cx-W2*0.075,ey+H2*0.06);x.lineTo(cx,ey-H2*0.12);x.lineTo(cx+W2*0.075,ey+H2*0.06);x.stroke()}
+          else{x.beginPath();x.moveTo(cx-W2*0.07,ey+H2*0.05);x.quadraticCurveTo(cx,ey-H2*0.14,cx+W2*0.07,ey+H2*0.05);x.stroke()}};
+        eye(W2*0.34);eye(W2*0.66);
+        if(state==='happy'){x.lineWidth=W2*0.025;x.beginPath();x.moveTo(W2*0.46,H2*0.78);x.quadraticCurveTo(W2*0.5,H2*0.86,W2*0.54,H2*0.78);x.stroke()}
+        ct.needsUpdate=true}
+      draw('idle');
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(sc.w,sc.h),new THREE.MeshBasicMaterial({map:ct,transparent:true,toneMapped:false}));m.position.set(sc.cx,sc.cy,zf+0.004);head.add(m);
+      setFace=draw}
     const H=d.mx[1],W=Math.max(d.mx[0]-d.mn[0],0.1);
     const anchors={port:[W*0.18,H*0.98,0,head],prongs:[cx+rx*0.3,cut-bl*0.9,cz,head],base:[W*0.3,cut*0.45,(d.mx[2])*0.6,base]};
     return {grp,S:o.S||2.3/H,P:9.2,anchors,
-      pose(L,a,b){base.position.y=-a*(o.drop||0.14);base.rotation.x=a*0.08;prongs.forEach(pv=>pv.rotation.x=Math.PI/2*(1-b))}};
+      pose(L,a,b,c,t){base.position.y=-a*(o.drop||0.14);base.rotation.x=a*0.08;prongs.forEach(pv=>pv.rotation.x=Math.PI/2*(1-b));
+        if(setFace)setFace(b>0.6?'happy':((t||0)%3.1)<0.14?'blink':'idle')}};
   }
 }
 
@@ -906,7 +930,8 @@ function main(THREE,DATA){
   const LIST=(window.HERO_PRODUCTS&&window.HERO_PRODUCTS.length)?window.HERO_PRODUCTS:[{model:'gato'}];
   const makeUno=makeUnoFactory(THREE,{dark,steel});
   const makeTex=makeTexFactory(THREE,{dark,steel,capMat});
-  const OPT={gato:{cut:0.25,caps:true,blade:0.012,bladeLen:0.085,drop:0.13},uno:{cut:0.275,drop:0.12,blade:0.016,bladeLen:0.12}};
+  const SCR={cx:0,cy:0.71,w:0.4,h:0.31};
+  const OPT={gato:{cut:0.25,caps:true,blade:0.022,bladeLen:0.15,drop:0.21,gap:0.055,fwd:0.35},uno:{cut:0.275,drop:0.3,blade:0.024,bladeLen:0.18,gap:0.065,fwd:0.2},unoS:{cut:0.275,drop:0.3,blade:0.024,bladeLen:0.18,gap:0.065,fwd:0.2,screen:SCR}};
   const items=LIST.map(c=>({cfg:c,ready:false,P:9.2}));
   function attach(it,m){Object.assign(it,m,{ready:true});m.grp.visible=false;m.grp.position.y=-1.15;scene.add(m.grp)}
   items.forEach(it=>{const c=it.cfg;
@@ -1294,11 +1319,11 @@ window.HERO_PRODUCTS=[
   const base={model:'uno',price:'Consultar',steps:ST,labels:L30,add:{k:'15550',n:'Cargador Uno RG 30W USB-C GaN'}};
   window.HERO_PRODUCTS.push(
    Object.assign({},base,{bg:'#15171c',glow:'#a9b4c2',word:'30W',kick:'Uno RG 30W',h1:'Un cargador',h1s:'con carita.',p:'Un robot de 30 W que carga rápido tu celular y se ve increíble en el escritorio. Color gris espacial.',
-     src:'uno_gris',look:{kind:'robot',body:'#8e939b',metal:true,band:'#26292f',leg:'#26292f',dial:'#2c3036',screen:'#101215',eyes:'#f4f6f8',frame:'#0b0c0e'},add:{k:'15550',n:'Cargador Uno RG 30W USB-C GaN (Gris espacial)'}}),
+     src:'uno_gris',opt:'unoS',look:{kind:'robot',body:'#8e939b',metal:true,band:'#26292f',leg:'#26292f',dial:'#2c3036',screen:'#101215',eyes:'#f4f6f8',frame:'#0b0c0e'},add:{k:'15550',n:'Cargador Uno RG 30W USB-C GaN (Gris espacial)'}}),
    Object.assign({},base,{bg:'#221a3a',glow:'#b9a3e6',word:'30W',kick:'Uno RG 30W',h1:'Mismo robot,',h1s:'en morado.',p:'Los mismos 30 W de carga rápida, en un tono lila que alegra cualquier escritorio.',
-     src:'uno_morado',look:{kind:'robot',body:'#f3f0f8',band:'#a98bd9',leg:'#a98bd9',dial:'#c9b6ee',top:'#c9b6ee',screen:'#b39ae4',eyes:'#ffffff',frame:'#f3f0f8',logo:'#ffffff'},add:{k:'CD359-MORADO',n:'Cargador Uno RG 30W USB-C GaN (Morado)'}}),
+     src:'uno_morado',opt:'unoS',look:{kind:'robot',body:'#f3f0f8',band:'#a98bd9',leg:'#a98bd9',dial:'#c9b6ee',top:'#c9b6ee',screen:'#b39ae4',eyes:'#ffffff',frame:'#f3f0f8',logo:'#ffffff'},add:{k:'CD359-MORADO',n:'Cargador Uno RG 30W USB-C GaN (Morado)'}}),
    Object.assign({},base,{bg:'#0f2a2b',glow:'#6fd3c9',word:'30W',kick:'Uno RG 30W',h1:'Celeste y rosa,',h1s:'30 W por dentro.',p:'La versión más divertida del Uno: carga rápida para iPhone y Android con mucho estilo.',
-     src:'uno_celeste',look:{kind:'robot',body:'#f6f6f3',band:'#6fd3c9',leg:'#6fd3c9',dial:'#f3a6b4',top:'#f3a6b4',screen:'#6fd3c9',eyes:'#ffffff',frame:'#f6f6f3',logo:'#ffffff'},add:{k:'45089',n:'Cargador Uno RG 30W USB-C GaN (Celeste y rosa)'}}),
+     src:'uno_celeste',opt:'unoS',look:{kind:'robot',body:'#f6f6f3',band:'#6fd3c9',leg:'#6fd3c9',dial:'#f3a6b4',top:'#f3a6b4',screen:'#6fd3c9',eyes:'#ffffff',frame:'#f6f6f3',logo:'#ffffff'},add:{k:'45089',n:'Cargador Uno RG 30W USB-C GaN (Celeste y rosa)'}}),
    Object.assign({},base,{bg:'#2a1c0c',glow:'#f2c14e',word:'UNO',kick:'Edición perrito',h1:'El cargador',h1s:'más tierno.',p:'Un cachorrito que carga tu celular. Pregúntanos por disponibilidad.',
      labels:{base:['Pies desmontables','Se quitan y quedan las patas'],prongs:['Patas del enchufe','Directo al tomacorriente'],port:['Puerto USB-C','Carga para iPhone y Android']},
      src:'uno_perrito',look:{kind:'dog',body:'#f1c14f',band:'#8a5a2b',leg:'#f1c14f',dial:'#e3a93b',logo:'#fbe7b5'},add:{k:'UNO-PERRITO',n:'Cargador Uno edición perrito'}})

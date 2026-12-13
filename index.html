@@ -262,19 +262,51 @@ section.sec{padding-block:clamp(64px,8vw,112px)}
 #cart.on{transform:none}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--linea)}
 .dh h3{font-family:var(--fd);font-size:22px}
-#cartlist{list-style:none;padding:12px 24px;flex:1;overflow:auto;display:grid;gap:16px;align-content:start}
+.cbody{flex:1;overflow:auto;overscroll-behavior:contain}
+#cartlist{list-style:none;padding:12px 24px;display:grid;gap:16px;align-content:start;margin:0}
 #cartlist li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
 #cartlist li.empty{display:block;color:var(--plomo);padding:32px 0;text-align:center}
 .ci-img{width:64px;height:64px;border-radius:12px;background:var(--plomo-claro);padding:8px}
 .ci-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .ci-t b{display:block;font-size:14px;line-height:1.3}.ci-t span{display:block;font-size:13px;color:var(--plomo)}.ci-t small{color:var(--plomo2);font-size:12px}
 #cartlist .qty{height:38px}#cartlist .qty button{width:34px}
-.df{padding:16px 24px 24px;border-top:1px solid var(--linea);display:grid;gap:8px}
+.df{padding:16px 24px 20px;border-top:1px solid var(--linea);display:grid;gap:12px}
+.ci-p{font-size:13px;font-weight:600;color:var(--tinta);display:block;margin-top:2px}
+#ctot{display:grid;gap:4px;font-size:14px;padding-bottom:8px}#ctot div{display:flex;justify-content:space-between;gap:12px}#ctot .t{font-size:17px;font-weight:700;border-top:1px solid var(--linea);padding-top:8px;margin-top:4px}
+.df .chk{display:flex;gap:12px;align-items:flex-start;font-size:13px}.df .chk input{width:20px;height:20px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--azul)}
+.df [aria-invalid="true"]{border-color:var(--k42)}
+.cfoot{padding:16px 24px 20px;border-top:1px solid var(--linea);display:grid;gap:8px;background:var(--k6)}
+.cfoot small{color:var(--plomo);font-size:12px}
+#cerr{margin:0;padding:12px 16px;border-radius:12px;background:var(--k43);color:var(--k42);font-size:14px}
+#paycard{background:var(--azul);color:var(--k6)}#paycard:disabled,#sendwa:disabled{background:var(--plomo-claro);color:var(--plomo2);cursor:not-allowed}
+#cartok .btn{background:var(--k52);color:var(--k6);justify-self:start}#cartok .btn:hover{background:var(--k53)}
+#cartok{padding:24px;display:grid;gap:12px}#cartok h4{font-family:var(--fd);font-size:22px;margin:0}#cartok p{margin:0;color:var(--plomo)}
 .df label{font-size:13px;color:var(--plomo);display:grid;gap:4px}
 .df input,.df select,.df textarea{font:inherit;font-size:15px;border:1px solid var(--linea);border-radius:12px;padding:12px 16px;background:var(--k6);color:var(--tinta);width:100%}
 .df textarea{resize:vertical;min-height:44px}
-.df small{color:var(--plomo);font-size:12px}
 #sendwa{white-space:nowrap;background:var(--k52);color:var(--k6)}#sendwa:hover{background:var(--k53)}
+
+/* libro de reclamaciones y legales */
+.legal-w{max-width:760px}
+.lrprov{display:grid;gap:2px;padding:16px 20px;border-radius:16px;background:var(--plomo-claro);margin-bottom:24px;font-size:15px}
+.lrf{display:grid;gap:20px}
+.lrf fieldset{border:1px solid var(--linea);border-radius:18px;padding:20px;margin:0;display:grid;gap:12px;min-width:0}
+.lrf legend{font-family:var(--fd);font-size:18px;padding:0 8px}
+.lrf .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lrf .full{grid-column:1/-1}
+.lrf label{display:grid;gap:4px;font-size:14px;color:var(--plomo)}
+.lrf input:not([type=checkbox]):not([type=radio]),.lrf textarea{font:inherit;font-size:16px;border:1px solid var(--linea);border-radius:12px;padding:12px 16px;background:var(--k6);color:var(--tinta);width:100%}
+.lrf .chk{display:flex;gap:12px;align-items:flex-start;color:var(--tinta)}.lrf .chk input,.lrf .radios input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--azul)}
+.lrf .radios{display:flex;gap:20px}.lrf .radios label{display:flex;gap:8px;align-items:center;color:var(--tinta);font-size:15px}
+.lrf [aria-invalid="true"]{border-color:var(--k42)}
+#lrsend:disabled{background:var(--plomo-claro);color:var(--plomo2);cursor:not-allowed}
+.lrf input:focus-visible,.lrf textarea:focus-visible,.df input:focus-visible,.df select:focus-visible,.df textarea:focus-visible{outline:3px solid var(--azul);outline-offset:1px}
+.def{font-size:14px;color:var(--plomo);margin:0}
+#lrerr{margin:0;padding:12px 16px;border-radius:12px;background:var(--k43);color:var(--k42);font-size:14px}
+#lrok{padding:24px;border-radius:18px;background:var(--plomo-claro);display:grid;gap:12px}#lrok h2{font-family:var(--fd);margin:0}
+.prose h2{font-family:var(--fd);font-size:20px;margin:28px 0 8px}.prose p{margin:0 0 8px;line-height:1.6}
+.lrf [hidden],.lrf[hidden],#lrok[hidden]{display:none!important}
+@media (max-width:640px){.lrf .g2{grid-template-columns:minmax(0,1fr)}}
+@media print{body>*:not(main):not(#app){display:none!important}#lrok{background:none}}
 
 /* buscador */
 #search{position:fixed;left:50%;top:90px;transform:translate(-50%,-20px);width:min(640px,calc(100% - 32px));background:var(--k6);border-radius:22px;z-index:80;pointer-events:none;transition:opacity .35s var(--e-suave),transform .6s var(--e-pico);box-shadow:0 40px 80px -30px var(--k54);overflow:hidden;display:none}
@@ -481,7 +513,7 @@ html[data-tema="finano"] .cd b{color:var(--oro2)}
 .endnote p{color:var(--plomo);font-size:15px}
 .endnote .btn{margin-top:8px;color:var(--tinta);border-color:var(--linea)}
 
-#ciudadw[hidden]{display:none}
+#ciudadw[hidden],#cart [hidden]{display:none!important}
 html.cart-on #toast{opacity:0}
 @media(max-width:600px){
   .cats{grid-auto-rows:auto}
@@ -544,7 +576,7 @@ html.cart-on #toast{opacity:0}
     <div><h5>Catálogo</h5><ul><li><a href="#/catalogo/cargadores">Cargadores</a></li><li><a href="#/catalogo/powerbanks">Power banks</a></li><li><a href="#/catalogo/cables">Cables</a></li><li><a href="#/catalogo/audio">Audio</a></li></ul></div>
     <div><h5>Tiendas</h5><ul><li>Esperanza 187A, Miraflores</li><li>Lunes a sábado, de 10 a. m. a 8:30 p. m.</li><li><a href="https://wa.me/51991719123" target="_blank" rel="noopener">WhatsApp 991 719 123</a></li></ul></div>
     <div><h5>Síguenos</h5><div class="socrow"><a href="#" data-red="tiktok" target="_blank" rel="noopener" aria-label="TikTok de Layatech"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16.6 2h-3.3v13.3a2.9 2.9 0 1 1-2.1-2.8V9.1a6.3 6.3 0 1 0 5.4 6.2V8.6a7.9 7.9 0 0 0 4.4 1.3V6.6a4.6 4.6 0 0 1-4.4-4.6z"/></svg></a><a href="#" data-red="instagram" target="_blank" rel="noopener" aria-label="Instagram de Layatech"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="#" data-red="facebook" target="_blank" rel="noopener" aria-label="Facebook de Layatech"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M14 8.5V6.8c0-.8.5-1 1-1h2.3V2.1L14.2 2C10.8 2 10 4.6 10 6.3v2.2H7.5v3.9H10V22h4v-9.6h3l.5-3.9z"/></svg></a></div></div>
-    <div><h5>Ayuda</h5><ul><li><a href="#/tiendas">Envíos y pagos</a></li><li><a href="#/tiendas">Horarios</a></li><li><a class="lr" href="#/tiendas">Libro de Reclamaciones</a></li></ul></div>
+    <div><h5>Ayuda</h5><ul><li><a href="#/tiendas">Envíos y pagos</a></li><li><a href="#/tiendas">Horarios</a></li><li><a class="lr" href="#/reclamos">Libro de Reclamaciones</a></li><li><a href="#/privacidad">Política de privacidad</a></li></ul></div>
   </div>
   <div class="legal"><span>© <span id="year"></span> Layatech. RUC 20608904817.</span><span>Prototipo de propuesta de JustFlow</span></div>
 </div></footer>
@@ -553,14 +585,26 @@ html.cart-on #toast{opacity:0}
 <div id="scrim"></div>
 <aside id="cart" aria-label="Mi pedido">
   <div class="dh"><h3>Mi pedido</h3><button class="ib" id="cartx" aria-label="Cerrar" style="color:var(--tinta)">✕</button></div>
+  <div class="cbody">
+  <div id="cartok" hidden></div>
   <ul id="cartlist"></ul>
-  <div class="df">
-    <label>Tu nombre<input id="cn" autocomplete="name" placeholder="Ej. María"></label>
-    <label>Entrega<select id="entrega"><option value="mira">Recojo en Miraflores (Esperanza 187A)</option><option value="lima">Delivery en Lima</option><option value="prov">Envío a provincia</option></select></label>
+  <form class="df" id="cform" novalidate>
+    <div id="ctot" hidden></div>
+    <label>Tu nombre<input id="cn" autocomplete="name" placeholder="Ej. María Pérez" required></label>
+    <label>Celular<input id="ctel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 987 654 321" required></label>
+    <label id="cmailw"><span>Correo <span id="cmailh">(opcional)</span></span><input id="cmail" type="email" autocomplete="email" placeholder="Para enviarte el comprobante"></label>
+    <label>Entrega<select id="entrega"><option value="tienda">Recojo en Miraflores (Esperanza 187A)</option><option value="lima">Delivery en Lima</option><option value="prov">Envío a provincia</option></select></label>
     <label id="ciudadw" hidden><span id="ciudadl">Ciudad</span><input id="ciudad" placeholder="Ej. Arequipa"></label>
+    <label id="dirw" hidden>Dirección<input id="cdir" autocomplete="street-address" placeholder="Calle, número, referencia"></label>
     <label>Nota (opcional)<textarea id="nota" rows="1" placeholder="Modelo de tu celular, color, etc."></textarea></label>
-    <button class="btn" id="sendwa">Enviar pedido por WhatsApp</button>
-    <small>Te confirmamos precio y stock por WhatsApp. Pagas con Yape, efectivo, tarjeta, transferencia o link de pago.</small>
+    <label class="chk"><input type="checkbox" id="cpriv" required> <span>Acepto la <a href="#/privacidad" target="_blank">política de privacidad</a></span></label>
+  </form>
+  </div>
+  <div class="cfoot">
+    <p id="cerr" role="alert" hidden></p>
+    <button class="btn" id="paycard" type="button" hidden>Pagar con tarjeta</button>
+    <button class="btn" id="sendwa" type="button">Enviar pedido por WhatsApp</button>
+    <small id="cnota">Te confirmamos precio y stock por WhatsApp. Pagas con Yape, efectivo, tarjeta, transferencia o link de pago.</small>
   </div>
 </aside>
 <div id="search" role="dialog" aria-label="Buscar productos"><div class="sb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" placeholder="Busca: power bank, USB-C, audífonos…" aria-label="Buscar"></div><div id="sres"></div></div>
@@ -690,9 +734,68 @@ html.cart-on #toast{opacity:0}
   <div class="pay">
     <div><b>Formas de pago</b><p>Yape, efectivo, tarjeta con POS, transferencia y link de pago. El pago se hace antes de preparar o enviar.</p></div>
     <div><b>Delivery y envíos</b><p>Delivery a todo Lima y envíos a provincia, coordinados por WhatsApp. Si escribes cuando estamos cerrados, lo programamos para la apertura.</p></div>
-    <div><b>Libro de Reclamaciones</b><p>Layatech cuenta con Libro de Reclamaciones virtual. (Enlace por agregar en la versión final.)</p></div>
+    <div><b>Libro de Reclamaciones</b><p>Layatech cuenta con Libro de Reclamaciones virtual. <a href="#/reclamos">Ir al Libro de Reclamaciones</a></p></div>
   </div>
   <p style="color:var(--plomo);margin-top:18px;font-size:14px">En feriados y fechas especiales el horario puede cambiar.</p>
+</div></section>
+</template>
+
+<template id="tpl-reclamos">
+<div class="chead"><div class="wrap"><h1>Libro de Reclamaciones</h1><p>Conforme al Código de Protección y Defensa del Consumidor, Layatech cuenta con un Libro de Reclamaciones virtual.</p></div></div>
+<section class="sec" style="padding-top:40px"><div class="wrap legal-w">
+  <div class="lrprov"><b>Proveedor</b><span>Razón social: <span data-razon>por confirmar</span></span><span>RUC 20608904817</span><span>Esperanza 187A, Miraflores, Lima</span></div>
+  <form id="lrform" class="lrf" novalidate>
+    <fieldset><legend>1. Tus datos</legend>
+      <div class="g2">
+        <label>Nombre completo<input name="nombre" autocomplete="name" required></label>
+        <label>DNI o carné de extranjería<input name="documento" inputmode="numeric" required></label>
+        <label class="full">Domicilio<input name="domicilio" autocomplete="street-address" required></label>
+        <label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required></label>
+        <label>Correo (aquí te llega la copia y la respuesta)<input name="email" type="email" autocomplete="email" required></label>
+      </div>
+      <label class="chk"><input type="checkbox" name="menor"> <span>Soy menor de edad</span></label>
+      <label id="lrapo" hidden>Nombre del padre, madre o apoderado<input name="apoderado"></label>
+    </fieldset>
+    <fieldset><legend>2. Producto o servicio</legend>
+      <div class="radios"><label><input type="radio" name="bien" value="producto" checked> Producto</label><label><input type="radio" name="bien" value="servicio"> Servicio</label></div>
+      <div class="g2">
+        <label class="full">Descripción<input name="descripcion_bien" placeholder="Ej. Cable USB-C de 1 m, boleta B001-123" required></label>
+        <label>Monto reclamado en soles (opcional)<input name="monto" inputmode="decimal" placeholder="Ej. 39.90"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>3. Detalle</legend>
+      <div class="radios"><label><input type="radio" name="tipo" value="reclamo" checked> Reclamo</label><label><input type="radio" name="tipo" value="queja"> Queja</label></div>
+      <p class="def"><b>Reclamo:</b> disconformidad con los productos o servicios. <b>Queja:</b> disconformidad no relacionada con los productos o servicios, o malestar con la atención al público.</p>
+      <label>¿Qué pasó?<textarea name="detalle" rows="4" required></textarea></label>
+      <label>¿Qué solicitas?<textarea name="pedido" rows="3" required></textarea></label>
+    </fieldset>
+    <label class="chk"><input type="checkbox" name="acepto" required> <span>Acepto que Layatech use estos datos para atender mi reclamo, según su <a href="#/privacidad">política de privacidad</a>.</span></label>
+    <p id="lrerr" role="alert" hidden></p>
+    <button class="btn p" id="lrsend">Enviar hoja de reclamación</button>
+    <p class="def">Te responderemos en un plazo máximo de 15 días hábiles. Presentar un reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para presentar una denuncia ante el Indecopi.</p>
+  </form>
+  <div id="lrok" hidden></div>
+</div></section>
+</template>
+
+<template id="tpl-priv">
+<div class="chead"><div class="wrap"><h1>Política de privacidad</h1><p>Cómo cuidamos los datos que nos das al comprar o escribirnos.</p></div></div>
+<section class="sec" style="padding-top:40px"><div class="wrap legal-w prose">
+  <h2>Quién es responsable</h2>
+  <p>Layatech (RUC 20608904817), con domicilio en Esperanza 187A, Miraflores, Lima, es responsable de los datos personales que se recogen en esta web, de acuerdo con la Ley 29733 de Protección de Datos Personales y su reglamento.</p>
+  <h2>Qué datos pedimos y para qué</h2>
+  <p>Nombre, celular, correo, documento de identidad y dirección de entrega. Los usamos solo para atender tu pedido, coordinar la entrega o el recojo, enviarte tu comprobante, responder tus consultas y atender reclamos.</p>
+  <h2>Pagos con tarjeta</h2>
+  <p>Los pagos con tarjeta los procesa Culqi. Los datos de tu tarjeta van directo a Culqi: Layatech no los ve ni los guarda.</p>
+  <h2>Con quién los compartimos</h2>
+  <p>Solo con quien hace falta para cumplir tu pedido: la empresa de pagos y, si pides envío, el servicio de delivery o courier. No vendemos ni cedemos tus datos.</p>
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>Mientras dure la relación comercial y el tiempo que exigen las normas tributarias y de protección al consumidor.</p>
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir acceder, corregir, cancelar u oponerte al uso de tus datos escribiendo a <a href="mailto:layatetechsac@gmail.com">layatetechsac@gmail.com</a>. Si no quedas conforme con la respuesta, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.</p>
+  <h2>Tu carrito y estadísticas</h2>
+  <p>Tu carrito se guarda solo en tu navegador. Usamos estadísticas de visita anónimas para mejorar la web.</p>
+  <p class="def">Última actualización: diciembre de 2026.</p>
 </div></section>
 </template>
 
@@ -1164,25 +1267,86 @@ const save=()=>{try{localStorage.setItem('lt-cart',JSON.stringify(cart))}catch(e
 function add(item,q=1){const f=cart.find(c=>c.k===item.k);f?f.q+=q:cart.push({...item,q});save();toast('Agregado a tu pedido');bump()}
 window.ltAdd=add;
 function bump(){const b=$('.cartbtn');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+/* ---------- pedido: precios, totales, pago ---------- */
+const API='api/index.php';let SRV=null,PRECIOS={},PEND=null;
+const sol=n=>'S/ '+Number(n).toFixed(2);
+(async()=>{try{const r=await fetch(API+'?a=ping',{cache:'no-store'});const d=await r.json();if(!d.ok)return;SRV=d;
+  const q=await (await fetch(API+'?a=precios')).json();if(q.ok)PRECIOS=q.precios||{};renderCart()}catch(e){}})();
+const ent=()=>$('#entrega').value;
+function cuentas(){let sub=0,completo=cart.length>0;cart.forEach(c=>{const p=PRECIOS[c.k];if(p==null)completo=false;else sub+=p*c.q});
+  const env=SRV?SRV.envio[ent()]:undefined;if(env==null)completo=false;return{sub,env,completo,total:sub+(env||0)}}
 function renderCart(){
   const list=$('#cartlist');if(!list)return;
-  list.innerHTML=cart.length?cart.map((c,i)=>`<li><div class="ci-img">${c.img?`<img alt="" src="${esc(c.img)}" onerror="__imgErr(this,'${c.t||''}')">`:''}</div><div class="ci-t"><b>${esc(c.n)}</b>${c.l?`<span>${esc(c.l)}</span>`:''}<small>Código ${esc(c.k)}</small></div><div class="qty"><button aria-label="Quitar uno" data-q="${i}" data-d="-1">−</button><span>${c.q}</span><button aria-label="Agregar uno" data-q="${i}" data-d="1">+</button></div></li>`).join('')
+  list.innerHTML=cart.length?cart.map((c,i)=>{const p=PRECIOS[c.k];return `<li><div class="ci-img">${c.img?`<img alt="" src="${esc(c.img)}" onerror="__imgErr(this,'${c.t||''}')">`:''}</div><div class="ci-t"><b>${esc(c.n)}</b>${c.l?`<span>${esc(c.l)}</span>`:''}<small>Código ${esc(c.k)}</small>${p!=null?`<span class="ci-p">${sol(p*c.q)}</span>`:''}</div><div class="qty"><button type="button" aria-label="Quitar uno" data-q="${i}" data-d="-1">−</button><span>${c.q}</span><button type="button" aria-label="Agregar uno" data-q="${i}" data-d="1">+</button></div></li>`}).join('')
   :`<li class="empty">Tu pedido está vacío. Agrega productos y te confirmamos precio y stock por WhatsApp.</li>`;
+  const fin=!$('#cartok').hidden;list.hidden=fin;$('#cform').hidden=!cart.length;$('.cfoot').hidden=!cart.length;
   $('#sendwa').disabled=!cart.length;
+  const k=cuentas(),tot=$('#ctot'),puede=!!(SRV&&SRV.pagos&&k.completo);
+  if(SRV&&cart.length&&Object.keys(PRECIOS).length){tot.hidden=false;
+    tot.innerHTML=`<div><span>Productos</span><span>${cart.every(c=>PRECIOS[c.k]!=null)?sol(k.sub):'algunos por confirmar'}</span></div><div><span>Entrega</span><span>${k.env==null?'por coordinar':k.env?sol(k.env):'gratis'}</span></div>${k.completo?`<div class="t"><span>Total</span><span>${sol(k.total)}</span></div>`:''}`}
+  else tot.hidden=true;
+  $('#paycard').hidden=!puede;if(puede)$('#paycard').textContent='Pagar '+sol(k.total)+' con tarjeta';
+  $('#cmailh').textContent=puede?'(para tu comprobante)':'(opcional)';
+  $('#cnota').textContent=puede?'Pago seguro con Culqi. También puedes enviar el pedido por WhatsApp y pagar con Yape, efectivo o transferencia.':'Te confirmamos precio y stock por WhatsApp. Pagas con Yape, efectivo, tarjeta, transferencia o link de pago.';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const i=+b.dataset.q;cart[i].q+=+b.dataset.d;if(cart[i].q<=0)cart.splice(i,1);save()});
-function openCart(o=true){document.documentElement.classList.toggle('cart-on',o);$('#cart').classList.toggle('on',o);$('#scrim').classList.toggle('on',o);document.body.classList.toggle('lock',o)}
+function openCart(o=true){document.documentElement.classList.toggle('cart-on',o);$('#cart').classList.toggle('on',o);$('#scrim').classList.toggle('on',o);document.body.classList.toggle('lock',o);if(!o&&!$('#cartok').hidden){$('#cartok').hidden=true;renderCart()}}
 $$('.cartbtn').forEach(b=>b.onclick=()=>{openMenu(false);openCart(true)});$('#cartx').onclick=()=>openCart(false);$('#scrim').onclick=()=>{openCart(false);openSearch(false)};
-$('#entrega').onchange=e=>{const v=e.target.value;$('#ciudadw').hidden=!(v==='prov'||v==='lima');$('#ciudadl').textContent=v==='lima'?'Distrito':'Ciudad';$('#ciudad').placeholder=v==='lima'?'Ej. San Borja':'Ej. Arequipa'};
-$('#sendwa').onclick=()=>{
-  const n=$('#cn').value.trim(),ent=$('#entrega'),ciudad=$('#ciudad').value.trim(),nota=$('#nota').value.trim();
-  let t='Hola Layatech, quiero cotizar este pedido:%0A';
-  cart.forEach(c=>t+=`%0A• ${c.q} x ${c.n}${c.l?' ('+c.l+')':''} - cód. ${c.k}`);
-  t+=`%0A%0AEntrega: ${ent.options[ent.selectedIndex].text}${(ent.value==='prov'||ent.value==='lima')&&ciudad?' - '+ciudad:''}`;
-  if(n)t+=`%0ANombre: ${n}`;if(nota)t+=`%0ANota: ${nota}`;
-  t+='%0A%0A¿Me confirman precio y stock? Gracias.';
-  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(decodeURIComponent(t))}`,'_blank','noopener');
+$('#entrega').onchange=e=>{const v=e.target.value;$('#ciudadw').hidden=$('#dirw').hidden=v==='tienda';$('#ciudadl').textContent=v==='lima'?'Distrito':'Ciudad';$('#ciudad').placeholder=v==='lima'?'Ej. San Borja':'Ej. Arequipa';renderCart()};
+function datos(tarjeta){
+  const f={nombre:$('#cn').value.trim(),telefono:$('#ctel').value.trim(),email:$('#cmail').value.trim(),entrega:ent(),distrito:$('#ciudad').value.trim(),direccion:$('#cdir').value.trim(),nota:$('#nota').value.trim()};
+  const mal=[];const marca=(el,m)=>{el.setAttribute('aria-invalid','true');mal.push([el,m])};
+  $$('#cform [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+  if(!f.nombre)marca($('#cn'),'Escribe tu nombre.');
+  if(f.telefono.replace(/\D/g,'').length<9)marca($('#ctel'),'Escribe tu celular de 9 dígitos.');
+  if(tarjeta&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email))marca($('#cmail'),'Para pagar con tarjeta necesitamos tu correo.');
+  else if(f.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email))marca($('#cmail'),'Revisa tu correo.');
+  if(f.entrega!=='tienda'&&!f.distrito)marca($('#ciudad'),f.entrega==='lima'?'Escribe tu distrito.':'Escribe tu ciudad.');
+  if(f.entrega==='lima'&&tarjeta&&!f.direccion)marca($('#cdir'),'Escribe la dirección de entrega.');
+  if(!$('#cpriv').checked)marca($('#cpriv'),'Acepta la política de privacidad para continuar.');
+  if(mal.length){err(mal[0][1]);mal[0][0].focus();return null}
+  err('');return f}
+document.addEventListener('input',e=>{const x=e.target;if(x.closest&&x.closest('#cform,#lrform')&&x.getAttribute('aria-invalid')){x.removeAttribute('aria-invalid');const b=x.closest('#cform')?$('#cerr'):$('#lrerr');if(b)b.hidden=true}});
+document.addEventListener('change',e=>{const x=e.target;if(x.type==='checkbox'&&x.getAttribute('aria-invalid')){x.removeAttribute('aria-invalid');($('#cerr')||{}).hidden=true}});
+function err(m){const e=$('#cerr');e.textContent=m;e.hidden=!m}
+async function crear(pago,f){
+  const r=await fetch(API+'?a=pedido',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...f,pago,items:cart.map(c=>({k:c.k,q:c.q,n:c.n,l:c.l}))})});
+  const d=await r.json();if(!d.ok)throw new Error(d.error||'No se pudo registrar el pedido');return d}
+function textoWA(f,codigo){
+  const e=$('#entrega');let t=`Hola Layatech, quiero ${codigo?'confirmar mi pedido '+codigo:'cotizar este pedido'}:\n`;
+  cart.forEach(c=>t+=`\n• ${c.q} x ${c.n}${c.l?' ('+c.l+')':''} - cód. ${c.k}`);
+  t+=`\n\nEntrega: ${e.options[e.selectedIndex].text}${f.entrega!=='tienda'&&f.distrito?' - '+f.distrito:''}${f.direccion?' - '+f.direccion:''}`;
+  if(f.nombre)t+=`\nNombre: ${f.nombre}`;if(f.nota)t+=`\nNota: ${f.nota}`;
+  return t+'\n\n¿Me confirman precio y stock? Gracias.'}
+$('#sendwa').onclick=async()=>{
+  const f=datos(false);if(!f)return;
+  const w=window.open('','_blank');let codigo='';
+  if(SRV){$('#sendwa').disabled=true;try{codigo=(await crear('whatsapp',f)).codigo}catch(e){}$('#sendwa').disabled=false}
+  const url=`https://wa.me/${WA}?text=${encodeURIComponent(textoWA(f,codigo))}`;
+  if(w){w.opener=null;w.location=url}else location.href=url;
 };
+function cargarCulqi(){return window.CulqiCheckout?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://js.culqi.com/checkout-js';s.onload=ok;s.onerror=()=>no(new Error('No se pudo cargar el pago. Revisa tu conexión.'));document.head.appendChild(s)})}
+$('#paycard').onclick=async()=>{
+  const f=datos(true);if(!f)return;const b=$('#paycard'),k=cuentas();b.disabled=true;
+  try{
+    const firma=JSON.stringify([f,cart.map(c=>[c.k,c.q])]);const ped=PEND&&PEND.firma===firma?PEND.ped:await crear('culqi',f);PEND={firma,ped};
+    if(Math.abs(ped.total-k.total)>.009){PRECIOS={};throw new Error('Los precios cambiaron. Revisa tu pedido otra vez.')}
+    await cargarCulqi();
+    const cq=new window.CulqiCheckout(SRV.culqi_publica,{settings:{title:'Layatech',currency:'PEN',amount:Math.round(ped.total*100)},
+      client:{email:f.email},options:{lang:'auto',installments:false,paymentMethods:{tarjeta:true,yape:false,billetera:false,bancaMovil:false,agente:false,cuotealo:false}},
+      appearance:{theme:'default',menuType:'sidebar',buttonCardPayText:'Pagar',logo:'',defaultStyle:{bannerColor:'#0B1A2B',buttonBackground:'#0064B6',menuColor:'#0064B6',linksColor:'#0064B6',buttonTextColor:'#ffffff',priceColor:'#0B1A2B'}}});
+    cq.culqi=async()=>{
+      if(cq.token){cq.close();try{const r=await fetch(API+'?a=pagar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:ped.codigo,token:cq.token.id})});const d=await r.json();
+          if(!d.ok)throw new Error(d.error);listo(ped,f)}catch(e){err((e.message||'El pago no se completó')+'. No se hizo ningún cobro; puedes intentar otra vez o enviarnos el pedido por WhatsApp.')}finally{b.disabled=false}}
+      else if(cq.error){err(cq.error.user_message||'No se pudo procesar la tarjeta.');b.disabled=false}};
+    cq.closeCheckout=()=>{b.disabled=false};
+    cq.open();
+  }catch(e){err(e.message);b.disabled=false}
+};
+function listo(ped,f){PEND=null;
+  const ok=$('#cartok');ok.hidden=false;
+  ok.innerHTML=`<h4>¡Pago recibido!</h4><p>Tu pedido <b>${esc(ped.codigo)}</b> por <b>${sol(ped.total)}</b> ya está pagado. ${f.entrega==='tienda'?'Te avisamos por WhatsApp cuando esté listo para recoger en Esperanza 187A, Miraflores.':'Te escribimos por WhatsApp para coordinar la entrega.'}</p><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent('Hola Layatech, acabo de pagar el pedido '+ped.codigo)}" target="_blank" rel="noopener">Escribirnos por WhatsApp</a>`;
+  cart=[];save();$('#cform').reset();$('#entrega').onchange({target:$('#entrega')});$('.cfoot').hidden=true;ok.scrollIntoView({block:'start'})}
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
 
 /* ---------- tarjeta ---------- */
@@ -1329,6 +1493,23 @@ function product(id){
   $('#prel').innerHTML=(()=>{const G=(GRUPOS[p.c]||[]).find(g=>g[1].includes(p.sub));const same=CAT.filter(x=>x.c===p.c&&x.id!==p.id&&(G?G[1].includes(x.sub):x.sub===p.sub)).sort((a,b)=>(b.of-a.of)||(b.hd-a.hd));const rest=CAT.filter(x=>x.c===p.c&&x.id!==p.id&&!same.includes(x)).sort((a,b)=>(b.of-a.of)||(b.hd-a.hd));return same.concat(rest)})().slice(0,4).map(card).join('');
   draw();reveal();
 }
+function simplePage(t){app.innerHTML='';app.appendChild($(t).content.cloneNode(true));reveal?.()}
+function reclamosPage(){simplePage('#tpl-reclamos');const f=$('#lrform');
+  f.menor.onchange=()=>{$('#lrapo').hidden=!f.menor.checked};
+  f.onsubmit=async e=>{e.preventDefault();const er=$('#lrerr'),bt=$('#lrsend');
+    const d=Object.fromEntries(new FormData(f));d.menor=f.menor.checked;d.acepto=f.acepto.checked;
+    $$('#lrform [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+    const req=['nombre','documento','domicilio','telefono','email','descripcion_bien','detalle','pedido'].concat(d.menor?['apoderado']:[]);
+    const falta=req.find(k=>!String(d[k]||'').trim())||(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)?'email':'')||(!d.acepto?'acepto':'');
+    if(falta){f[falta].setAttribute('aria-invalid','true');f[falta].focus();er.textContent=falta==='acepto'?'Marca la casilla de aceptación para continuar.':falta==='email'&&d.email?'Revisa tu correo.':'Completa este campo.';er.hidden=false;return}
+    er.hidden=true;bt.disabled=true;
+    try{const r=await fetch(API+'?a=reclamo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});const j=await r.json();if(!j.ok)throw new Error(j.error);
+      f.hidden=true;const ok=$('#lrok');ok.hidden=false;
+      ok.innerHTML=`<h2>Hoja ${esc(j.codigo)} registrada</h2><p>Fecha: ${esc(j.fecha)}. Te enviamos una copia a <b>${esc(d.email)}</b> y te responderemos en un plazo máximo de 15 días hábiles.</p>
+      <dl class="def"><dt>${esc(d.tipo==='queja'?'Queja':'Reclamo')} de</dt><dd>${esc(d.nombre)}, documento ${esc(d.documento)}</dd><dt>${esc(d.bien==='servicio'?'Servicio':'Producto')}</dt><dd>${esc(d.descripcion_bien)}${d.monto?', monto S/ '+esc(d.monto):''}</dd><dt>Detalle</dt><dd>${esc(d.detalle)}</dd><dt>Pedido</dt><dd>${esc(d.pedido)}</dd></dl>
+      <p><button class="btn s" type="button" onclick="print()">Imprimir o guardar copia</button></p>`;ok.scrollIntoView({block:'start'})}
+    catch(x){er.textContent=(x.message&&!/JSON|fetch/i.test(x.message)?x.message:'No pudimos registrar tu hoja ahora. Escríbenos al WhatsApp 991 719 123 o a layatetechsac@gmail.com.');er.hidden=false}
+    finally{bt.disabled=false}}}
 function storesPage(){app.innerHTML='';app.appendChild($('#tpl-stores').content.cloneNode(true));stores();reveal()}
 
 
@@ -1443,7 +1624,7 @@ function route(){
   const h=location.hash.slice(1)||'/';const [_,a,b]=h.split('/');
   document.body.dataset.view=a||'home';window.scrollTo(0,0);
   window.dispatchEvent(new Event('hero-unmount'));
-  if(!a)home();else if(a==='catalogo')catalog(b&&!b.startsWith('?')?b:'',decodeURIComponent((h.split('q=')[1]||'')));else if(a==='p')product(b);else if(a==='tiendas')storesPage();else if(a==='navidad'){home();setTimeout(()=>$('#regalos')?.scrollIntoView({behavior:'smooth'}),60)}else home();
+  if(!a)home();else if(a==='catalogo')catalog(b&&!b.startsWith('?')?b:'',decodeURIComponent((h.split('q=')[1]||'')));else if(a==='p')product(b);else if(a==='tiendas')storesPage();else if(a==='reclamos')reclamosPage();else if(a==='privacidad')simplePage('#tpl-priv');else if(a==='navidad'){home();setTimeout(()=>$('#regalos')?.scrollIntoView({behavior:'smooth'}),60)}else home();
   openMenu(false);openCart(false);openSearch(false);$$('nav [data-nav]').forEach(l=>l.classList.toggle('on',l.dataset.nav===(a||'home')));
 }
 addEventListener('hashchange',route);

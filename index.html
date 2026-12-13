@@ -735,6 +735,75 @@ return {AdditiveAnimationBlendMode:__core.AdditiveAnimationBlendMode,AlwaysStenc
   return out;
 }
 
+// Robots Uno (UGREEN) modelados en código: cuerpo, pantalla con cara, dial, pies desmontables y patas del enchufe.
+function makeUnoFactory(THREE,mats){
+  const {dark,steel}=mats;
+  function rbox(w,h,d,r){const s=new THREE.Shape(),x=-w/2+r,y=-h/2+r,W=w-2*r,H=h-2*r;
+    s.moveTo(x,y-r);s.lineTo(x+W,y-r);s.quadraticCurveTo(x+W+r,y-r,x+W+r,y);s.lineTo(x+W+r,y+H);s.quadraticCurveTo(x+W+r,y+H+r,x+W,y+H+r);s.lineTo(x,y+H+r);s.quadraticCurveTo(x-r,y+H+r,x-r,y+H);s.lineTo(x-r,y);s.quadraticCurveTo(x-r,y-r,x,y-r);
+    const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(0.001,d-2*r),bevelEnabled:true,bevelThickness:r,bevelSize:r*0.98,bevelSegments:5,curveSegments:8});g.translate(0,0,-(d-2*r)/2);g.computeVertexNormals();return g}
+  const mat=(c,o={})=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:0.42,clearcoat:0.5,clearcoatRoughness:0.3},o));
+  function faceCanvas(kind,col){const c=document.createElement('canvas');c.width=512;c.height=288;const x=c.getContext('2d');const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+    function draw(state){x.clearRect(0,0,512,288);
+      if(kind==='dog'){x.fillStyle=col.body;x.fillRect(0,0,512,288);
+        x.fillStyle='#fff6e0';x.beginPath();x.ellipse(256,190,120,80,0,0,7);x.fill();
+        x.fillStyle='#e9a83a';x.beginPath();x.ellipse(150,110,50,58,0.2,0,7);x.fill();
+        x.fillStyle='#3a2314';
+        if(state==='blink'){x.lineWidth=12;x.lineCap='round';x.strokeStyle='#3a2314';x.beginPath();x.moveTo(140,118);x.lineTo(185,118);x.moveTo(327,118);x.lineTo(372,118);x.stroke()}
+        else{x.beginPath();x.arc(162,118,22,0,7);x.arc(350,118,22,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(170,110,7,0,7);x.arc(358,110,7,0,7);x.fill()}
+        x.fillStyle='#3a2314';x.beginPath();x.ellipse(256,168,30,20,0,0,7);x.fill();
+        x.lineWidth=8;x.strokeStyle='#3a2314';x.beginPath();x.moveTo(256,186);x.lineTo(256,212);x.moveTo(226,214);x.quadraticCurveTo(256,240,286,214);x.stroke();
+        if(state==='happy'){x.fillStyle='#e86a6a';x.beginPath();x.ellipse(256,232,16,20,0,0,Math.PI);x.fill()}
+      }else{x.fillStyle=col.screen;x.fillRect(0,0,512,288);
+        x.strokeStyle=col.eyes;x.fillStyle=col.eyes;x.lineWidth=22;x.lineCap='round';x.lineJoin='round';
+        const eye=(cx)=>{if(state==='blink'){x.beginPath();x.moveTo(cx-38,150);x.lineTo(cx+38,150);x.stroke()}
+          else if(state==='happy'){x.beginPath();x.moveTo(cx-40,162);x.lineTo(cx,118);x.lineTo(cx+40,162);x.stroke()}
+          else{x.beginPath();x.moveTo(cx-36,160);x.quadraticCurveTo(cx,112,cx+36,160);x.stroke()}};
+        eye(176);eye(336);
+        if(state==='happy'){x.lineWidth=10;x.beginPath();x.moveTo(236,210);x.quadraticCurveTo(256,232,276,210);x.stroke()}}
+      tex.needsUpdate=true}
+    return {tex,draw}}
+  function logoTex(color,bg){const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,512,96);x.fillStyle=color;x.font='700 52px Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('UGREEN',256,52);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+  return function makeUno(col){
+    const grp=new THREE.Group();const head=new THREE.Group();grp.add(head);const base=new THREE.Group();grp.add(base);
+    const W=1.5,D=1.36;
+    const mBody=mat(col.body,col.metal?{metalness:0.55,roughness:0.32,clearcoat:0.2}:{}),mBand=mat(col.band),mLeg=mat(col.leg),mDial=mat(col.dial),mTop=mat(col.top||col.body);
+    // cuerpo
+    const up=new THREE.Mesh(rbox(W,1.18,D,0.16),mBody);up.position.y=0.95;head.add(up);
+    if(col.top){const cap=new THREE.Mesh(rbox(W+0.01,0.26,D+0.01,0.12),mTop);cap.position.y=1.43;head.add(cap)}
+    const band=new THREE.Mesh(rbox(W,0.38,D,0.12),mBand);band.position.y=0.2;head.add(band);
+    const logo=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.116),new THREE.MeshBasicMaterial({map:logoTex(col.logo||'#ffffff',col.band),toneMapped:false}));logo.position.set(0,0.2,D/2+0.003);head.add(logo);
+    // pantalla / cara
+    const face=faceCanvas(col.kind,col);
+    const fw=col.kind==='dog'?1.3:1.08,fh=col.kind==='dog'?0.86:0.62;
+    if(col.kind!=='dog'){const frame=new THREE.Mesh(rbox(fw+0.1,fh+0.1,0.05,0.02),mat(col.frame||'#0d0f12',{roughness:0.25}));frame.position.set(0,0.93,D/2+0.01);head.add(frame)}
+    const scrMat=col.kind==='dog'?new THREE.MeshPhysicalMaterial({map:face.tex,roughness:0.42,clearcoat:0.5,clearcoatRoughness:0.3}):new THREE.MeshBasicMaterial({map:face.tex,toneMapped:false});
+    const scr=new THREE.Mesh(new THREE.PlaneGeometry(fw,fh),scrMat);scr.position.set(0,col.kind==='dog'?0.92:0.93,D/2+(col.kind==='dog'?0.004:0.04));head.add(scr);
+    face.draw('idle');
+    // puerto USB-C arriba
+    const port=new THREE.Mesh(rbox(0.34,0.06,0.13,0.03),dark);port.position.set(0,1.545+(col.top?0.02:0),0.22);head.add(port);
+    // dial derecho / orejas del perrito
+    if(col.kind==='dog'){for(const sx of[-1,1]){const ear=new THREE.Mesh(rbox(0.22,0.72,0.5,0.1),mDial);ear.position.set(sx*0.83,1.02,0.05);ear.rotation.z=sx*0.12;head.add(ear)}}
+    else{const dial=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.12,48),mDial);dial.rotation.z=Math.PI/2;dial.position.set(W/2+0.06,0.82,0.02);head.add(dial);
+      const knob=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.08,0.32),mBand);knob.position.set(W/2+0.13,0.82,0.02);head.add(knob);
+      const tab=new THREE.Mesh(rbox(0.12,0.34,0.3,0.05),mDial);tab.position.set(-W/2-0.05,1.2,0);head.add(tab)}
+    // patas del enchufe (debajo de la banda, plegadas)
+    const prongs=[];
+    for(const sx of[-0.2,0.2]){const piv=new THREE.Group();piv.position.set(sx,0.01,-0.18);head.add(piv);
+      const bl=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.42,0.13),steel);bl.position.y=-0.21;piv.add(bl);
+      const hole=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.07,16),dark);hole.rotation.z=Math.PI/2;hole.position.y=-0.32;piv.add(hole);
+      piv.rotation.x=Math.PI/2;prongs.push(piv)}
+    // pies (tapa desmontable)
+    for(const sx of[-0.38,0.38]){const leg=new THREE.Mesh(rbox(0.5,0.34,0.62,0.1),mLeg);leg.position.set(sx,-0.15,0);base.add(leg);
+      const toe=new THREE.Mesh(rbox(0.54,0.2,0.78,0.09),mLeg);toe.position.set(sx,-0.38,0.08);base.add(toe)}
+    grp.position.y=-1.15;
+    const anchors={port:[0.17,1.6,0.22,head],prongs:[0.2,-0.3,-0.1,head],base:[0.6,-0.3,0.3,base]};
+    let st='';const setFace=s=>{if(s!==st){st=s;face.draw(s)}};
+    return {grp,S:1.12,P:9.2,anchors,
+      pose(L,a,b,c,t){base.position.y=-a*0.55;base.rotation.x=a*0.08;prongs.forEach(pv=>pv.rotation.x=Math.PI/2*(1-b));
+        const blink=(t%3.1)<0.14;setFace(b>0.6?'happy':blink?'blink':'idle')}};
+  }
+}
+
 // Hero 3D — prototipo JustFlow para Layatech. Modelo del cliente (malla pintada por vértice).
 
 function main(THREE,DATA){
@@ -801,8 +870,10 @@ function main(THREE,DATA){
 
   // ---------- rotación de productos ----------
   const LIST=(window.HERO_PRODUCTS&&window.HERO_PRODUCTS.length)?window.HERO_PRODUCTS:[{model:'gato'}];
+  const makeUno=makeUnoFactory(THREE,{dark,steel});
   const MODELS={gato:makeGato};
-  const items=LIST.map(c=>{const m=(MODELS[c.model]||makeGato)();m.grp.visible=false;m.grp.position.y=-1.15;scene.add(m.grp);return Object.assign(m,{cfg:c})});
+  const mk=c=>c.model==='uno'?makeUno(c.look):(MODELS[c.model]||makeGato)();
+  const items=LIST.map(c=>{const m=mk(c);m.grp.visible=false;m.grp.position.y=-1.15;scene.add(m.grp);return Object.assign(m,{cfg:c})});
   const labels=[...document.querySelectorAll('[data-anchor]')];
   const TR=1.5; // transición entre productos (s)
   let idx=0,t0=null,swapped=false;
@@ -1175,14 +1246,27 @@ window.HERO_PRODUCTS=[
    labels:{base:['Base de escritorio','Se separa y queda como soporte'],prongs:['Patas plegables','Directo al tomacorriente'],port:['USB-C de 45 W','Carga rápida para celular y tablet']},
    steps:['1. Sobre la mesa','2. Sepáralo','3. Al enchufe']}
 ];
-if(/[?&]rot=demo/.test(location.search))window.HERO_PRODUCTS.push(Object.assign({},window.HERO_PRODUCTS[0],{bg:'#24123f',glow:'#b28cff',word:'DEMO',kick:'Vista previa de la rotación',h1:'Aquí irá',h1s:'el siguiente producto.',p:'Modelo de relleno para probar el cambio de color y de textos.'}));
+(()=>{const L30={base:['Pies desmontables','Se quitan y quedan las patas'],prongs:['Patas del enchufe','Directo al tomacorriente'],port:['USB-C de 30 W','Carga rápida para iPhone y Android']};
+  const ST=['1. Sobre la mesa','2. Quítale los pies','3. Al enchufe'];
+  const base={model:'uno',price:'Consultar',steps:ST,labels:L30,add:{k:'15550',n:'Cargador Uno RG 30W USB-C GaN'}};
+  window.HERO_PRODUCTS.push(
+   Object.assign({},base,{bg:'#15171c',glow:'#a9b4c2',word:'30W',kick:'Uno RG 30W',h1:'Un cargador',h1s:'con carita.',p:'Un robot de 30 W que carga rápido tu celular y se ve increíble en el escritorio. Color gris espacial.',
+     look:{kind:'robot',body:'#8e939b',metal:true,band:'#26292f',leg:'#26292f',dial:'#2c3036',screen:'#101215',eyes:'#f4f6f8',frame:'#0b0c0e'},add:{k:'15550',n:'Cargador Uno RG 30W USB-C GaN (Gris espacial)'}}),
+   Object.assign({},base,{bg:'#221a3a',glow:'#b9a3e6',word:'30W',kick:'Uno RG 30W',h1:'Mismo robot,',h1s:'en morado.',p:'Los mismos 30 W de carga rápida, en un tono lila que alegra cualquier escritorio.',
+     look:{kind:'robot',body:'#f3f0f8',band:'#a98bd9',leg:'#a98bd9',dial:'#c9b6ee',top:'#c9b6ee',screen:'#b39ae4',eyes:'#ffffff',frame:'#f3f0f8',logo:'#ffffff'},add:{k:'CD359-MORADO',n:'Cargador Uno RG 30W USB-C GaN (Morado)'}}),
+   Object.assign({},base,{bg:'#0f2a2b',glow:'#6fd3c9',word:'30W',kick:'Uno RG 30W',h1:'Celeste y rosa,',h1s:'30 W por dentro.',p:'La versión más divertida del Uno: carga rápida para iPhone y Android con mucho estilo.',
+     look:{kind:'robot',body:'#f6f6f3',band:'#6fd3c9',leg:'#6fd3c9',dial:'#f3a6b4',top:'#f3a6b4',screen:'#6fd3c9',eyes:'#ffffff',frame:'#f6f6f3',logo:'#ffffff'},add:{k:'45089',n:'Cargador Uno RG 30W USB-C GaN (Celeste y rosa)'}}),
+   Object.assign({},base,{bg:'#2a1c0c',glow:'#f2c14e',word:'UNO',kick:'Edición perrito',h1:'El cargador',h1s:'más tierno.',p:'Un cachorrito que carga tu celular. Pregúntanos por disponibilidad.',
+     labels:{base:['Pies desmontables','Se quitan y quedan las patas'],prongs:['Patas del enchufe','Directo al tomacorriente'],port:['Puerto USB-C','Carga para iPhone y Android']},
+     look:{kind:'dog',body:'#f1c14f',band:'#8a5a2b',leg:'#f1c14f',dial:'#e3a93b',logo:'#fbe7b5'},add:{k:'UNO-PERRITO',n:'Cargador Uno edición perrito'}})
+  )})();
 addEventListener('producto',e=>{const {i,cfg:c}=e.detail,h=document.getElementById('hero');if(!h)return;
   h.style.setProperty('--hb',c.bg);h.style.setProperty('--hg',c.glow);
   const cp=h.querySelector('.copy'),big=h.querySelector('.big');
   const apply=()=>{const tm=(typeof TEMAS!=='undefined'&&TEMAS[TEMA]&&i===0);
     const k=h.querySelector('.kick');if(k&&!tm)k.innerHTML='<i></i>'+esc(c.kick);
     h.querySelector('h1').innerHTML=esc(c.h1)+' <span>'+esc(c.h1s)+'</span>';h.querySelector('.copy>p').textContent=c.p;
-    const pr=h.querySelector('.price b');if(pr)pr.textContent=c.price||'';
+    const pr=h.querySelector('.price');if(pr)pr.innerHTML=/^S\//.test(c.price||'')?'<b>'+esc(c.price)+'</b>precio de ejemplo':'<b>Consultar precio</b>';
     big.textContent=c.word;
     const btn=h.querySelector('.btns .btn.p');if(btn)btn.onclick=()=>ltAdd({k:c.add.k,n:c.add.n,l:'',img:''});
     h.querySelectorAll('[data-anchor]').forEach(el=>{const t=c.labels[el.dataset.anchor];el.hidden=!t;if(t)el.querySelector('div').innerHTML='<b>'+esc(t[0])+'</b>'+esc(t[1])});

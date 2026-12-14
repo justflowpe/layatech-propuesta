@@ -272,6 +272,7 @@ section.sec{padding-block:clamp(64px,8vw,112px)}
 #cartlist .qty{height:38px}#cartlist .qty button{width:34px}
 .df{padding:16px 24px 20px;border-top:1px solid var(--linea);display:grid;gap:12px}
 .ci-p{font-size:13px;font-weight:600;color:var(--tinta);display:block;margin-top:2px}
+#ctot .pv{margin:4px 0 0;font-size:13px;color:var(--plomo)}
 #ctot .ej{margin:4px 0 0;padding:8px 12px;border-radius:8px;background:var(--k43);color:var(--k42);font-size:13px}
 #ctot{display:grid;gap:4px;font-size:14px;padding-bottom:8px}#ctot div{display:flex;justify-content:space-between;gap:12px}#ctot .t{font-size:17px;font-weight:700;border-top:1px solid var(--linea);padding-top:8px;margin-top:4px}
 .df .chk{display:flex;gap:12px;align-items:flex-start;font-size:13px}.df .chk input{width:20px;height:20px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--azul)}
@@ -594,7 +595,7 @@ html.cart-on #toast{opacity:0}
     <label>Tu nombre<input id="cn" autocomplete="name" placeholder="Ej. María Pérez" required></label>
     <label>Celular<input id="ctel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ej. 987 654 321" required></label>
     <label id="cmailw"><span>Correo <span id="cmailh">(opcional)</span></span><input id="cmail" type="email" autocomplete="email" placeholder="Para enviarte el comprobante"></label>
-    <label>Entrega<select id="entrega"><option value="tienda">Recojo en Miraflores (Esperanza 187A)</option><option value="lima">Delivery en Lima</option><option value="prov">Envío a provincia</option></select></label>
+    <label>Entrega<select id="entrega"><option value="tienda">Recojo en Miraflores (Esperanza 187A)</option><option value="lima">Delivery en Lima</option><option value="prov">Envío a provincia (desde S/ 10)</option></select></label>
     <label id="distw" hidden>Distrito<select id="cdist"><option value="">Elige tu distrito</option></select></label>
     <label id="ciudadw" hidden>Ciudad<input id="ciudad" placeholder="Ej. Arequipa"></label>
     <label id="dirw" hidden>Dirección<input id="cdir" autocomplete="street-address" placeholder="Calle, número, referencia"></label>
@@ -735,7 +736,7 @@ html.cart-on #toast{opacity:0}
   </div>
   <div class="pay">
     <div><b>Formas de pago</b><p>Yape, efectivo, tarjeta con POS, transferencia y link de pago. El pago se hace antes de preparar o enviar.</p></div>
-    <div><b>Delivery y envíos</b><p>Delivery a todo Lima y envíos a provincia, coordinados por WhatsApp. Si escribes cuando estamos cerrados, lo programamos para la apertura.</p></div>
+    <div><b>Delivery y envíos</b><p>Delivery a todo Lima con precio fijo por distrito y envíos a provincia desde S/ 10, coordinados por WhatsApp. Si escribes cuando estamos cerrados, lo programamos para la apertura.</p></div>
     <div><b>Libro de Reclamaciones</b><p>Layatech cuenta con Libro de Reclamaciones virtual. <a href="#/reclamos">Ir al Libro de Reclamaciones</a></p></div>
   </div>
   <p style="color:var(--plomo);margin-top:18px;font-size:14px">En feriados y fechas especiales el horario puede cambiar.</p>
@@ -1288,7 +1289,7 @@ function renderCart(){
   $('#sendwa').disabled=!cart.length;
   const k=cuentas(),tot=$('#ctot'),puede=!!(SRV&&SRV.pagos&&k.completo);
   if(SRV&&cart.length&&Object.keys(PRECIOS).length){tot.hidden=false;
-    tot.innerHTML=`<div><span>Productos</span><span>${cart.every(c=>PRECIOS[c.k]!=null)?sol(k.sub):'algunos por confirmar'}</span></div><div><span>Entrega</span><span>${k.env==null?(ent()==='lima'&&!$('#cdist').value?'elige tu distrito':'por coordinar'):k.env?sol(k.env):'gratis'}</span></div>${k.completo?`<div class="t"><span>Total</span><span>${sol(k.total)}</span></div>`:''}${SRV.precios_ejemplo?'<p class="ej">Web en pruebas: los precios son de ejemplo.</p>':''}`}
+    tot.innerHTML=`<div><span>Productos</span><span>${cart.every(c=>PRECIOS[c.k]!=null)?sol(k.sub):'algunos por confirmar'}</span></div><div><span>Entrega</span><span>${k.env==null?(ent()==='lima'&&!$('#cdist').value?'elige tu distrito':ent()==='prov'?'desde '+sol(SRV.envio.prov_desde??10)+', por confirmar':'por coordinar'):k.env?sol(k.env):'gratis'}</span></div>${k.completo?`<div class="t"><span>Total</span><span>${sol(k.total)}</span></div>`:''}${ent()==='prov'&&k.env==null?'<p class="pv">El envío a provincia depende del destino: te confirmamos el monto por WhatsApp.</p>':''}${SRV.precios_ejemplo?'<p class="ej">Web en pruebas: los precios son de ejemplo.</p>':''}`}
   else tot.hidden=true;
   $('#paycard').hidden=!puede;if(puede)$('#paycard').textContent='Pagar '+sol(k.total)+' con tarjeta';
   $('#cmailh').textContent=puede?'(para tu comprobante)':'(opcional)';

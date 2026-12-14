@@ -272,6 +272,7 @@ section.sec{padding-block:clamp(64px,8vw,112px)}
 #cartlist .qty{height:38px}#cartlist .qty button{width:34px}
 .df{padding:16px 24px 20px;border-top:1px solid var(--linea);display:grid;gap:12px}
 .ci-p{font-size:13px;font-weight:600;color:var(--tinta);display:block;margin-top:2px}
+#ctot .ej{margin:4px 0 0;padding:8px 12px;border-radius:8px;background:var(--k43);color:var(--k42);font-size:13px}
 #ctot{display:grid;gap:4px;font-size:14px;padding-bottom:8px}#ctot div{display:flex;justify-content:space-between;gap:12px}#ctot .t{font-size:17px;font-weight:700;border-top:1px solid var(--linea);padding-top:8px;margin-top:4px}
 .df .chk{display:flex;gap:12px;align-items:flex-start;font-size:13px}.df .chk input{width:20px;height:20px;flex:none;margin:1px 0 0;padding:0;accent-color:var(--azul)}
 .df [aria-invalid="true"]{border-color:var(--k42)}
@@ -1269,9 +1270,12 @@ window.ltAdd=add;
 function bump(){const b=$('.cartbtn');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 /* ---------- pedido: precios, totales, pago ---------- */
 const API='api/index.php';let SRV=null,PRECIOS={},PEND=null;
-const sol=n=>'S/ '+Number(n).toFixed(2);
+const sol=n=>'S/ '+Number(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const EJ=()=>SRV&&SRV.precios_ejemplo?'<small> ejemplo</small>':'';
+function pcTxt(p){if(!p||p.local)return null;const ps=p.v.map(v=>PRECIOS[v.k]).filter(x=>x!=null);if(!ps.length)return 'Consultar precio';const m=Math.min(...ps);return (ps.length<p.v.length||Math.max(...ps)>m?'Desde ':'')+sol(m)+EJ()}
+function pintarPrecios(){$$('.pc[data-pid]').forEach(e=>{const t=pcTxt(byId[e.dataset.pid]);if(t)e.innerHTML=t});window.__pprice&&window.__pprice()}
 (async()=>{try{const r=await fetch(API+'?a=ping',{cache:'no-store'});const d=await r.json();if(!d.ok)return;SRV=d;
-  const q=await (await fetch(API+'?a=precios')).json();if(q.ok)PRECIOS=q.precios||{};renderCart()}catch(e){}})();
+  const q=await (await fetch(API+'?a=precios')).json();if(q.ok)PRECIOS=q.precios||{};renderCart();pintarPrecios()}catch(e){}})();
 const ent=()=>$('#entrega').value;
 function cuentas(){let sub=0,completo=cart.length>0;cart.forEach(c=>{const p=PRECIOS[c.k];if(p==null)completo=false;else sub+=p*c.q});
   const env=SRV?SRV.envio[ent()]:undefined;if(env==null)completo=false;return{sub,env,completo,total:sub+(env||0)}}
@@ -1283,7 +1287,7 @@ function renderCart(){
   $('#sendwa').disabled=!cart.length;
   const k=cuentas(),tot=$('#ctot'),puede=!!(SRV&&SRV.pagos&&k.completo);
   if(SRV&&cart.length&&Object.keys(PRECIOS).length){tot.hidden=false;
-    tot.innerHTML=`<div><span>Productos</span><span>${cart.every(c=>PRECIOS[c.k]!=null)?sol(k.sub):'algunos por confirmar'}</span></div><div><span>Entrega</span><span>${k.env==null?'por coordinar':k.env?sol(k.env):'gratis'}</span></div>${k.completo?`<div class="t"><span>Total</span><span>${sol(k.total)}</span></div>`:''}`}
+    tot.innerHTML=`<div><span>Productos</span><span>${cart.every(c=>PRECIOS[c.k]!=null)?sol(k.sub):'algunos por confirmar'}</span></div><div><span>Entrega</span><span>${k.env==null?'por coordinar':k.env?sol(k.env):'gratis'}</span></div>${k.completo?`<div class="t"><span>Total</span><span>${sol(k.total)}</span></div>`:''}${SRV.precios_ejemplo?'<p class="ej">Web en pruebas: los precios son de ejemplo.</p>':''}`}
   else tot.hidden=true;
   $('#paycard').hidden=!puede;if(puede)$('#paycard').textContent='Pagar '+sol(k.total)+' con tarjeta';
   $('#cmailh').textContent=puede?'(para tu comprobante)':'(opcional)';
@@ -1354,10 +1358,10 @@ const svgOf=(p,ck,w)=>itemSVG(p.lp,ck||p.lp.colors[0]||'',w||(p.lp.r.k==='case'?
 const money=n=>'S/ '+n;
 function card(p){const v=cover(p),n=p.v.length,cols=p.v.map(x=>swatch(x.l)).filter(Boolean);
   return `<a class="card" href="#/p/${p.id}"><div class="card-img${p.local?' svg':''}">${p.local?svgOf(p):pic(v)}</div><div class="card-b"><small>${esc(CATS[p.c].n)}</small><h3>${esc(p.n)}</h3>${p.cp?`<p class="cp">${esc(p.cp)}</p>`:''}
-  <div class="card-f">${cols.length>1?`<span class="dots">${cols.slice(0,5).map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:n>1?`<span class="var">${n} opciones</span>`:'<span></span>'}${p.local?`<span class="pc">${money(p.price)}<small> ejemplo</small></span>`:'<span class="pc">Consultar precio</span>'}</div></div></a>`}
+  <div class="card-f">${cols.length>1?`<span class="dots">${cols.slice(0,5).map(c=>`<i style="background:${c}"></i>`).join('')}</span>`:n>1?`<span class="var">${n} opciones</span>`:'<span></span>'}${p.local?`<span class="pc">${money(p.price)}<small> ejemplo</small></span>`:`<span class="pc" data-pid="${p.id}">${pcTxt(p)}</span>`}</div></div></a>`}
 
 /* ---------- vistas ---------- */
-function home(){
+function home(){window.__pprice=null;
   app.innerHTML='';app.appendChild($('#tpl-home').content.cloneNode(true));
   // categorías
   $('#cats').innerHTML=Object.entries(CATS).map(([k,c],i)=>{const p=byId[c.cover];const v=p?cover(p):null;const cnt=CAT.filter(x=>x.c===k).length;
@@ -1407,7 +1411,7 @@ const slug=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[
 const rank=(a,b)=>(b.of-a.of)||(b.hd-a.hd);
 function mezcla(k){const gs=(GRUPOS[k]||[]).map(g=>CAT.filter(p=>p.c===k&&g[1].includes(p.sub)).sort(rank)),out=[];for(let i=0;out.length<CAT.filter(p=>p.c===k).length&&i<200;i++)gs.forEach(g=>{if(g[i])out.push(g[i])});const rest=CAT.filter(p=>p.c===k&&!out.includes(p));return out.concat(rest)}
 function railSec(title,count,href,list){return `<section class="csec"><div class="csh"><div><h3>${esc(title)}</h3><span>${count} productos</span></div><a class="more" href="${href}">Ver más</a></div><div class="rail">${list.slice(0,10).map(card).join('')}</div></section>`}
-function catalog(c,q){
+function catalog(c,q){window.__pprice=null;
   app.innerHTML='';app.appendChild($('#tpl-cat').content.cloneNode(true));
   let cur=c||'todo',query=q||'',shown=24,conn='';
   const chips=$('#chips');chips.innerHTML=`<button data-c="todo">Todo</button>`+Object.entries(CATS).map(([k,v])=>`<button data-c="${k}">${v.n}</button>`).join('');
@@ -1450,6 +1454,7 @@ function modelPicker(sel,cb){
 }
 try{const d=JSON.parse(localStorage.getItem('lt-dev')||'null');if(d&&BRANDS[d[0]]){window.__brand=d[0];window.__model=d[1];window.__cam=BRANDS[d[0]].cam}}catch(e){}
 function localProduct(p){
+  window.__pprice=null;
   app.innerHTML='';app.appendChild($('#tpl-prod').content.cloneNode(true));
   let vi=0,q=1;
   $('#pname').textContent=p.n;$('#pcp').hidden=true;$('#pcat').textContent=CATS.fundas.n;$('#pcat').href='#/catalogo/fundas';$('#pcat2').textContent=CATS.fundas.n;$('#pcat2').href='#/catalogo/fundas';
@@ -1470,6 +1475,7 @@ function localProduct(p){
   draw();reveal();
 }
 function product(id){
+  window.__pprice=null;
   const p=byId[id];if(!p)return go('#/catalogo');
   if(p.local)return localProduct(p);
   app.innerHTML='';app.appendChild($('#tpl-prod').content.cloneNode(true));
@@ -1483,7 +1489,10 @@ function product(id){
     const specs=(v.s||p.v.find(x=>x.s)?.s||'').split(/\s*•\s*/).filter(Boolean);
     $('#pspecs').innerHTML=specs.length?specs.map(s=>`<li>${esc(s)}</li>`).join(''):'<li>Te enviamos la ficha técnica completa por WhatsApp.</li>';
     $('#pwa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`Hola Layatech, me interesa: ${p.n}${v.l?' ('+v.l+')':''} - cód. ${v.k}. ¿Tienen stock y qué precio tiene?`)}`;
+    window.__pprice();
   };
+  window.__pprice=()=>{const v=p.v[vi],pr=PRECIOS[v.k],d=$('.pprice div');if(!d)return;
+    d.innerHTML=pr!=null?`<b>${sol(pr)}</b><br><span>${SRV&&SRV.precios_ejemplo?'Precio de ejemplo: la web está en pruebas':'Paga con tarjeta aquí o pídelo por WhatsApp'}</span>`:'<b>Precio por confirmar</b><br><span>Te respondemos por WhatsApp en horario de tienda</span>'};
   $('#pname').textContent=p.n;$('#pcp').hidden=!p.cp;$('#pcp').innerHTML=p.cp?`<b>¿Para qué celular?</b> ${esc(p.cp)}`:'';$('#pcat2').textContent=CATS[p.c].n;$('#pcat2').href='#/catalogo/'+p.c;$('#pcat').textContent=CATS[p.c].n;$('#pcat').href='#/catalogo/'+p.c;
   const vw=$('#pvarw');
   if(p.v.length>1||p.v[0].l){vw.hidden=false;$('#pvars').innerHTML=p.v.map(v=>{const c=swatch(v.l);return `<button>${c?`<i style="background:${c}"></i>`:''}${esc(v.l||v.k)}</button>`}).join('');
@@ -1493,7 +1502,7 @@ function product(id){
   $('#prel').innerHTML=(()=>{const G=(GRUPOS[p.c]||[]).find(g=>g[1].includes(p.sub));const same=CAT.filter(x=>x.c===p.c&&x.id!==p.id&&(G?G[1].includes(x.sub):x.sub===p.sub)).sort((a,b)=>(b.of-a.of)||(b.hd-a.hd));const rest=CAT.filter(x=>x.c===p.c&&x.id!==p.id&&!same.includes(x)).sort((a,b)=>(b.of-a.of)||(b.hd-a.hd));return same.concat(rest)})().slice(0,4).map(card).join('');
   draw();reveal();
 }
-function simplePage(t){app.innerHTML='';app.appendChild($(t).content.cloneNode(true));reveal?.()}
+function simplePage(t){window.__pprice=null;app.innerHTML='';app.appendChild($(t).content.cloneNode(true));reveal?.()}
 function reclamosPage(){simplePage('#tpl-reclamos');const f=$('#lrform');
   f.menor.onchange=()=>{$('#lrapo').hidden=!f.menor.checked};
   f.onsubmit=async e=>{e.preventDefault();const er=$('#lrerr'),bt=$('#lrsend');
@@ -1510,7 +1519,7 @@ function reclamosPage(){simplePage('#tpl-reclamos');const f=$('#lrform');
       <p><button class="btn s" type="button" onclick="print()">Imprimir o guardar copia</button></p>`;ok.scrollIntoView({block:'start'})}
     catch(x){er.textContent=(x.message&&!/JSON|fetch/i.test(x.message)?x.message:'No pudimos registrar tu hoja ahora. Escríbenos al WhatsApp 991 719 123 o a layatetechsac@gmail.com.');er.hidden=false}
     finally{bt.disabled=false}}}
-function storesPage(){app.innerHTML='';app.appendChild($('#tpl-stores').content.cloneNode(true));stores();reveal()}
+function storesPage(){window.__pprice=null;app.innerHTML='';app.appendChild($('#tpl-stores').content.cloneNode(true));stores();reveal()}
 
 
 

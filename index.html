@@ -1126,7 +1126,10 @@ function makeCargadores(THREE){
     // remuestreo a longitud de arco pareja, para que la malla no tenga saltos
     const par=o=>{const n=o.length,L=[0];for(let i=0;i<n;i++){const a=o[i],b=o[(i+1)%n];L.push(L[i]+Math.hypot(a[0]-b[0],a[1]-b[1]))}const T=L[n],r=[];let k=0;for(let j=0;j<M;j++){const d=T*j/M;while(L[k+1]<d)k++;const f=(d-L[k])/(L[k+1]-L[k]),a=o[k],b=o[(k+1)%n];r.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}return r};
     const fino=(...a)=>{const m=[];const [ax,up,lo,nu,nl,cy]=a;for(let j=0;j<1440;j++){const t=j/1440*2*PI,c=C(t),s=S(t),n=s>=0?nu:nl,b=s>=0?up:lo;m.push([sgnpow(c,2/n)*ax,cy+sgnpow(s,2/n)*b])}return par(m)};
-    const EXT=fino(0.5,0.575,0.285,2.45,2.7,YC),INT=fino(0.424,0.412,0.236,2.35,2.75,0.288);
+    // contorno de la cara calcado de la foto de frente: angosto arriba, ancho y plano abajo
+    const CY=0.368,RC=[0.3765,0.02125,-0.04779,0.0203,-0.00608,-0.00787,0.00341,-0.00085,-0.0014];
+    const INT0=[];for(let j=0;j<1440;j++){const t=PI/2-j/1440*2*PI,q=RC.reduce((s,v,k)=>s+v*C(k*t),0);INT0.push([q*S(t),CY+q*C(t)])}
+    const EXT=fino(0.5,0.592,0.285,2.22,2.7,YC),INT=par(INT0);
     const ZF=0.435,ZB=-0.445,cy0=0.40; // frente y fondo
     // escala de la silueta según z: fondo redondeado, caída suave arriba hacia el frente
     const perfil=z=>{const t=Math.max(0,(-0.02-z)/(-0.02-ZB));const s=Math.pow(Math.max(0,1-Math.pow(t,2.9)),1/2.6);return s};
@@ -1140,26 +1143,27 @@ function makeCargadores(THREE){
     rows.push(INT.map(p=>[p[0],p[1],ZF-0.037-dobla(p[0],p[1])]));
     add(cb,skin(rows),mW);
     // junta oscura entre casco y cara
-    {const f=[];for(let i=0;i<=4;i++)f.push(INT.map(p=>[p[0]*0.9995,0.30+(p[1]-0.30)*0.9995,ZF-0.0365-dobla(p[0],p[1])-0.016*i]));const u=f[f.length-1];for(const q of[0.6,0.25,0.001])f.push(u.map(p=>[p[0]*q,0.30+(p[1]-0.30)*q,p[2]*q+(ZF-0.14)*(1-q)]));const k=add(cb,skin(f),mD2);k.material=mD2.clone();k.material.side=THREE.DoubleSide;k.userData.sinSombra=1}
+    {const f=[];for(let i=0;i<=4;i++)f.push(INT.map(p=>[p[0]*0.9995,CY+(p[1]-CY)*0.9995,ZF-0.0365-dobla(p[0],p[1])-0.016*i]));const u=f[f.length-1];for(const q of[0.6,0.25,0.001])f.push(u.map(p=>[p[0]*q,CY+(p[1]-CY)*q,p[2]*q+(ZF-0.14)*(1-q)]));const k=add(cb,skin(f),mD2);k.material=mD2.clone();k.material.side=THREE.DoubleSide;k.userData.sinSombra=1}
     // cara abombada con dibujo pintado
-    const TW=1024,c=cnv(TW,TW),x=c.getContext('2d'),tx=tex(c),UX=0.84,UY=0.66,X=v=>(v/UX+0.5)*TW,Y=v=>(1-(v-(0.288-0.232)+0.0)/UY)*TW;let cur='';
-    function draw(st){if(st===cur)return;cur=st;x.fillStyle='#69707d';x.fillRect(0,0,TW,TW);const kx=TW/UX,ky=TW/UY;
-      const lin2=(a,b,c2,d,w)=>{x.lineWidth=w*kx;x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(c2),Y(d));x.stroke()};
-      const INK='#15171d';x.lineCap='butt';
-      for(const s of[1,-1]){const ex=0.148*s,ey=0.427,r=0.104; // ojo con párpado caído
-        const o=0.292*s,i=0.036*s,yo=0.468,yi=0.424;
-        if(st==='blink'){x.strokeStyle=INK;lin2(o,yo-0.018,i,yi-0.004,0.016);continue}
-        x.save();x.beginPath();x.moveTo(X(o*1.2),Y(yo+0.008));x.lineTo(X(i*0.2),Y(yi-0.006));x.lineTo(X(i*0.2),Y(0.2));x.lineTo(X(o*1.2),Y(0.2));x.closePath();x.clip();
-        x.fillStyle='#d5dedd';x.beginPath();x.ellipse(X(ex),Y(ey),r*kx,r*ky,0,0,7);x.fill();x.fillStyle=INK;x.beginPath();x.ellipse(X(ex-0.022*s),Y(ey+0.002),0.054*kx,0.054*ky,0,0,7);x.fill();x.restore();
-        x.strokeStyle=INK;lin2(o,yo,i,yi,0.0135);
-        x.strokeStyle='#1c1f27';lin2(0.262*s,0.340,0.366*s,0.332,0.0068);lin2(0.262*s,0.302,0.366*s,0.258,0.0068)}
-      x.fillStyle=INK;x.beginPath();x.ellipse(X(0),Y(0.334),0.025*kx,0.024*ky,0,0,7);x.fill();
-      x.strokeStyle=INK;x.lineWidth=0.0105*kx;x.lineCap='round';x.beginPath();x.moveTo(X(-0.034),Y(0.203));x.quadraticCurveTo(X(-0.006),Y(0.238),X(0.036),Y(0.247));x.stroke();tx.needsUpdate=true}
+    const TW=1024,c=cnv(TW,TW),x=c.getContext('2d'),tx=tex(c),UX=0.87,UY=0.70,UB=0.055;let cur='';
+    // el dibujo se hace en las mismas unidades que la cabeza (medidas tomadas de la foto)
+    function draw(st){if(st===cur)return;cur=st;x.setTransform(1,0,0,1,0,0);x.fillStyle='#69707d';x.fillRect(0,0,TW,TW);x.setTransform(0.965*TW/UX,0,0,-0.965*TW/UY,TW/2,(1+(UB-0.368*0.035-0.013)/UY)*TW);
+      const INK='#15171d',linea=(w,p)=>{x.strokeStyle=INK;x.lineWidth=w;x.beginPath();x.moveTo(p[0],p[1]);if(p.length>4)x.quadraticCurveTo(2*p[2]-(p[0]+p[4])/2,2*p[3]-(p[1]+p[5])/2,p[4],p[5]);else x.lineTo(p[2],p[3]);x.stroke()};x.lineCap='butt';
+      for(const s of[1,-1]){const o=0.3015,yo=0.4952,i=0.040,yi=0.4546; // párpado caído: recta de afuera a adentro
+        if(st==='blink')linea(0.016,[o*s,yo-0.022,i*s,yi-0.008]);
+        else{x.save();x.beginPath();x.moveTo(o*s,yo);x.lineTo(i*s,yi);x.lineTo(i*s,0.2);x.lineTo(o*s,0.2);x.closePath();x.clip();
+          x.fillStyle='#d5dedd';x.beginPath();x.arc(0.1585*s,0.4463,0.0943,0,7);x.fill();x.fillStyle=INK;x.beginPath();x.arc(0.1407*s,0.4546,0.0432,0,7);x.fill();x.restore();
+          linea(0.0140,[o*s,yo,i*s,yi])}
+        linea(0.0098,[0.2595*s,0.362,0.3165*s,0.3648,0.3735*s,0.3575]);linea(0.0098,[0.2625*s,0.323,0.321*s,0.3135,0.375*s,0.2845])}
+      // nariz: triángulo redondeado, plano arriba
+      x.fillStyle=INK;x.beginPath();x.moveTo(-0.0278,0.3712);x.bezierCurveTo(-0.0278,0.3805,-0.0215,0.3845,-0.0100,0.3848);x.lineTo(0.0100,0.3848);x.bezierCurveTo(0.0215,0.3845,0.0278,0.3805,0.0278,0.3712);x.bezierCurveTo(0.0276,0.3530,0.0158,0.3362,0,0.3362);x.bezierCurveTo(-0.0158,0.3362,-0.0276,0.3530,-0.0278,0.3712);x.fill();
+      linea(0.0114,[-0.0326,0.229,-0.0015,0.2605,0.040,0.2716]);tx.needsUpdate=true}
     draw('idle');
-    const F=[],nF=26;for(let i=0;i<=nF;i++){const s=1-i/nF;F.push(INT.map(p=>{const qx=p[0]*0.982*s,qy=0.30+(p[1]-0.30)*0.982*s;const e=ZF-0.044-dobla(p[0],p[1]),z=e+(ZF+0.062-e)*Math.pow(Math.max(0,1-Math.pow(s,2.3)),0.82);return [qx,qy,z]}))}
-    const fg=skin(F,{uv:p=>[p[0]/UX+0.5,(p[1]-(0.288-0.232))/UY]});add(cb,fg,piel(fis({map:tx,roughness:0.72,clearcoat:0,ior:1.41,specularIntensity:0.7,sheen:0.3,sheenRoughness:0.6,sheenColor:lin('#ffffff')}),{amp:0.05,esc:8.0,borde:0.08})).userData.sinSombra=1;
+    const F=[],nF=26;for(let i=0;i<=nF;i++){const s=1-i/nF;F.push(INT.map(p=>{const qx=p[0]*0.982*s,qy=CY+(p[1]-CY)*0.982*s;const e=ZF-0.044-dobla(p[0],p[1]),z=e+(ZF+0.062-e)*Math.pow(Math.max(0,1-Math.pow(s,2.3)),0.82);return [qx,qy,z]}))}
+    const fg=skin(F,{uv:p=>[p[0]/UX+0.5,(p[1]-UB)/UY]});add(cb,fg,piel(fis({map:tx,roughness:0.72,clearcoat:0,ior:1.41,specularIntensity:0.7,sheen:0.3,sheenRoughness:0.6,sheenColor:lin('#ffffff')}),{amp:0.05,esc:8.0,borde:0.08})).userData.sinSombra=1;
     // altura de la superficie superior del casco (para apoyar logo, puerto y orejas)
-    const arriba=(xx,z)=>{let best=null;for(let j=0;j<M;j++){const a=punto(EXT[j],z),b=punto(EXT[(j+1)%M],z);if(a[1]<0.4)continue;const lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]);if(xx>=lo&&xx<=hi&&hi>lo){const f=(xx-a[0])/(b[0]-a[0]);best=a[1]+(b[1]-a[1])*f;break}}return best===null?0.8:best};
+    const arriba=(xx,z0)=>{let z=z0,y=0.8;for(let i=0;i<8;i++){y=arriba1(xx,z);z=Math.min(ZF-0.03,z+z0-(z-dobla(xx,y)*Math.pow(Math.max(0,(z+0.02)/(ZF+0.02)),1.5)))}return arriba1(xx,z)};
+    const arriba1=(xx,z)=>{let best=null;for(let j=0;j<M;j++){const a=punto(EXT[j],z),b=punto(EXT[(j+1)%M],z);if(a[1]<0.4)continue;const lo=Math.min(a[0],b[0]),hi=Math.max(a[0],b[0]);if(xx>=lo&&xx<=hi&&hi>lo){const f=(xx-a[0])/(b[0]-a[0]);best=a[1]+(b[1]-a[1])*f;break}}return best===null?0.8:best};
     // etiqueta verde
     const parche=(w,l,z0,h,mat2,tc)=>{const o=rr(w,l,l/2-0.001,14,10),fil=[],n=8;for(const [s,k] of [[1,-0.01],[1,0.35],[0.985,0.8],[0.95,1],[0.7,1],[0.45,1],[0.2,1],[0.001,1]])fil.push(o.map(([a,b])=>{const px=a*(s>0.9?1-(1-s)*l/w:s),pz=b*s;return [px,arriba(px,z0+pz)+h*k,z0+pz]}));
       return skin(fil,{uv:p=>[p[0]/w+0.5,0.5-(p[2]-z0)/l]})};
@@ -1169,7 +1173,7 @@ function makeCargadores(THREE){
     const zp=-0.145,yp=arriba(0,zp);{const g=new THREE.Group();g.position.set(0,yp-0.012,zp);g.rotation.x=-0.10;cb.add(g);
       add(g,caja({w:0.285,d:0.155,y0:-0.03,y1:0.026,r:0.076,rt:0.012,seg:14}),mD);add(g,caja({w:0.215,d:0.082,y0:0,y1:0.0275,r:0.0405,seg:14}),mD2);usbc(g,0.0265,0,{w:0.165,h:0.05})}
     // orejas
-    for(const s of[1,-1]){const T=suave([[0.115,0.80,0.03],[0.408,0.952,0.095],[0.432,0.64,0.05]],0.04,10,14),I=suave([[0.185,0.79,0.03],[0.374,0.896,0.07],[0.398,0.68,0.04]],0.03,10,14);
+    for(const s of[1,-1]){const T=suave([[0.095,0.80,0.03],[0.275,0.932,0.16],[0.418,0.962,0.075],[0.456,0.80,0.15],[0.425,0.63,0.05]],0.04,10,14),I=suave([[0.165,0.80,0.025],[0.285,0.888,0.12],[0.379,0.908,0.050],[0.408,0.80,0.12],[0.385,0.68,0.035]],0.03,10,14);
       const mir=P=>s>0?P:P.map(p=>[-p[0],p[1]]).reverse(),t=mir(T),q=mir(I),bx=0.24*s,by=0.70,zf=0.155,fil=[];
       for(let i=0;i<=16;i++){const u=i/16,k=1-Math.pow(u,2.1);fil.push(t.map(p=>[bx+(p[0]-bx)*k,by+(p[1]-by)*k,zf-0.012-0.215*u]))}fil.reverse();
       for(let i=1;i<=6;i++){const a=PI/2*i/6;fil.push(t.map(p=>{const d=Math.hypot(p[0]-bx,p[1]-by),k=1-0.014*(1-C(a))/d;return [bx+(p[0]-bx)*k,by+(p[1]-by)*k,zf-0.012+0.012*S(a)]}))}

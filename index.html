@@ -1241,7 +1241,7 @@ function main(THREE){
   let idx=items.findIndex(x=>x.ready);if(idx<0)idx=0;let t0=null,swapped=false;
   const haloCol=new THREE.Color(),haloTo=new THREE.Color();
   const setHalo=c=>{haloTo.set(c||'#7cc4f2')};
-  function announce(i){const c=items[i].cfg;window.dispatchEvent(new CustomEvent('producto',{detail:{i,cfg:c}}));setHalo(c.glow)}
+  let dicho=-1,tPrev=null;function announce(i){dicho=i;const c=items[i].cfg;window.dispatchEvent(new CustomEvent('producto',{detail:{i,cfg:c}}));setHalo(c.glow)}
   announce(0);haloCol.copy(haloTo);halo.material.color.copy(haloCol);
 
   let mx=0,my=0,tmx=0,tmy=0;
@@ -1259,6 +1259,8 @@ function main(THREE){
     if(!visible&&!window.__rec){if(pausedAt===null)pausedAt=t;return}
     if(pausedAt!==null){if(t0!==null)t0+=t-pausedAt;pausedAt=null}
     if(t0===null)t0=t;
+    // pestaña en segundo plano o equipo trabado: se retoma donde quedó
+    if(!window.__rec&&tPrev!==null&&t-tPrev>1)t0+=t-tPrev-0.05;tPrev=t;
     if(!items[idx].ready){renderer.render(scene,cam);return}
     let it=items[idx];const P=it.P;
     let el=t-t0;
@@ -1266,7 +1268,8 @@ function main(THREE){
     if(!reduce&&nR>1&&el>=P+TR){idx=nextReady(idx);t0+=P+TR;el-=P+TR;it=items[idx];swapped=false}
     // transición: el producto actual sale (0..TR/2) y entra el siguiente (TR/2..TR)
     let outK=0,inK=1,cur=it;
-    if(!reduce&&nR>1&&el>P){const k=(el-P)/TR;if(k<0.45){outK=sale(k/0.45)}else{if(!swapped){swapped=true;announce(nextReady(idx))}cur=items[nextReady(idx)];inK=entra((k-0.45)/0.55);outK=0}}
+    if(!reduce&&nR>1&&el>P){const k=(el-P)/TR;if(k<0.45){outK=sale(k/0.45)}else{cur=items[nextReady(idx)];inK=entra((k-0.45)/0.55);outK=0}}
+    const ci=items.indexOf(cur);if(ci!==dicho)announce(ci); // el texto siempre acompaña al cargador que se ve
     const L=reduce?4.5:(cur===it?Math.min(el,P):0);
     const a=pico(seg(L,2.0,3.0))*(1-freno(seg(L,7.3,8.6)));
     const b=passa(seg(L,3.0,3.85))*(1-suave(seg(L,6.4,7.2)));
